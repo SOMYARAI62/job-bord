@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPulse | Job Board Portal</title>
+    <link rel="stylesheet" href="job board.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="navigate('home')"><i class="fa-solid fa-briefcase"></i> Career<span>Pulse</span></a>
+            <div class="nav-links">
+                <a href="#" onclick="navigate('home')">Home</a>
+                <a href="#" onclick="navigate('jobs')">Find Jobs</a>
+                <a href="#" id="nav-candidate" onclick="navigate('candidate-dashboard')" class="hidden">My Applications</a>
+                <a href="#" id="nav-admin" onclick="navigate('admin-dashboard')" class="hidden">Employer/Admin</a>
+            </div>
+            <div class="auth-buttons" id="auth-buttons">
+                </div>
+        </div>
+    </nav>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <main class="main-content">
+
+        <section id="view-home" class="view">
+            <header class="hero-section">
+                <div class="hero-content">
+                    <h1>Find Your Next Dream Career Today</h1>
+                    <p>Connecting top tech talents with premier organizations worldwide.</p>
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="home-search-input" placeholder="Job title, keywords, or company...">
+                        <button onclick="handleHomeSearch()" class="btn btn-primary">Search Jobs</button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="section-container">
+                <h2 class="section-title">Featured Opportunities</h2>
+                <div class="job-grid" id="featured-job-list">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-jobs" class="view hidden">
+            <div class="section-container">
+                <div class="filter-header">
+                    <h2>Explore All Jobs</h2>
+                    <div class="search-filter-box">
+                        <input type="text" id="job-search-input" onkeyup="filterJobs()" placeholder="Search by role, skill, or location...">
+                        <select id="job-type-filter" onchange="filterJobs()">
+                            <option value="">All Job Types</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Remote">Remote</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="job-grid" id="all-jobs-list">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-job-detail" class="view hidden">
+            <div class="section-container">
+                <button class="btn btn-secondary back-btn" onclick="navigate('jobs')"><i class="fa-solid fa-arrow-left"></i> Back to Jobs</button>
+                <div class="job-detail-card" id="job-detail-container">
+                    </div>
+            </div>
+        </section>
+
+        <section id="view-candidate-dashboard" class="view hidden">
+            <div class="section-container">
+                <h2>Candidate Dashboard</h2>
+                <p class="subtitle">Track and manage your submitted applications</p>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Applied Date</th>
+                                <th>Resume File</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="candidate-applications-list">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-admin-dashboard" class="view hidden">
+            <div class="section-container">
+                <div class="admin-header">
+                    <div>
+                        <h2>Admin / Employer Dashboard</h2>
+                        <p class="subtitle">Post jobs and manage candidates</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('post-job-modal')"><i class="fa-solid fa-plus"></i> Post New Job</button>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <h3>Active Job Postings</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Role</th>
+                                        <th>Company</th>
+                                        <th>Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-job-listings"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>Submitted Candidate Applications</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Candidate</th>
+                                        <th>Applied Role</th>
+                                        <th>Email</th>
+                                        <th>Resume</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-applications-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="auth-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('auth-modal')">&times;</span>
+            <h3 id="auth-modal-title">Sign In</h3>
+            
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="admin@careerpulse.com or user@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="auth-password" required placeholder="******">
+                </div>
+                <div class="form-group" id="role-select-group">
+                    <label>Role</label>
+                    <select id="auth-role">
+                        <option value="candidate">Candidate (Job Seeker)</option>
+                        <option value="admin">Employer / Admin (Site Owner)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary full-width" id="auth-submit-btn">Login</button>
+            </form>
+            <p class="modal-switch-text">
+                <span id="auth-switch-msg">Don't have an account?</span> 
+                <a href="#" id="auth-switch-link" onclick="toggleAuthMode()">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="apply-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('apply-modal')">&times;</span>
+            <h3>Apply for <span id="apply-job-title" class="highlight"></span></h3>
+            
+            <form id="job-application-form" onsubmit="handleJobApplication(event)">
+                <input type="hidden" id="apply-job-id">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="apply-name" required placeholder="Your Name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="apply-email" required placeholder="name@domain.com">
+                </div>
+                <div class="form-group">
+                    <label>Cover Letter</label>
+                    <textarea id="apply-cover" rows="3" placeholder="Briefly describe your fit for this role..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Upload Resume (PDF, DOCX)</label>
+                    <input type="file" id="apply-resume" required accept=".pdf,.doc,.docx">
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Submit Application</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="post-job-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('post-job-modal')">&times;</span>
+            <h3>Create New Job Opportunity</h3>
+            
+            <form id="post-job-form" onsubmit="handleCreateJob(event)">
+                <div class="form-group">
+                    <label>Job Title</label>
+                    <input type="text" id="post-title" required placeholder="e.g. Senior Frontend Developer">
+                </div>
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" id="post-company" required placeholder="e.g. CloudTech Solutions">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="post-location" required placeholder="e.g. Noida / Remote">
+                    </div>
+                    <div class="form-group">
+                        <label>Job Type</label>
+                        <select id="post-type" required>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Remote">Remote</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Salary Range</label>
+                    <input type="text" id="post-salary" required placeholder="e.g. ₹8 - 14 LPA">
+                </div>
+                <div class="form-group">
+                    <label>Job Description</label>
+                    <textarea id="post-description" rows="4" required placeholder="Roles, responsibilities, and requirements..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Publish Listing</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="job board.javascript"></script>
+</body>
+</html>
